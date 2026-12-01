@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy Lab: route and metadata demos</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--ink:#11264a;--mute:#51627f;--line:#d5dded;--red:#c9302c;--blue:#2457d6;--soft:#e8effc;--warn:#fdeceb;--ok:#e6f5ec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1730;--card:#152445;--ink:#e9eefb;--mute:#9db0d4;--line:#2a3d68;--red:#ff7b72;--blue:#7ea6ff;--soft:#1b2f5e;--warn:#3a2230;--ok:#173a2e}}
+:root[data-theme="dark"]{--bg:#0d1730;--card:#152445;--ink:#e9eefb;--mute:#9db0d4;--line:#2a3d68;--red:#ff7b72;--blue:#7ea6ff;--soft:#1b2f5e;--warn:#3a2230;--ok:#173a2e}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.air{height:10px;background:repeating-linear-gradient(135deg,var(--red) 0 18px,var(--bg) 18px 30px,var(--blue) 30px 48px,var(--bg) 48px 60px)}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 60px}
+h1,h2,h3{font-family:"Trebuchet MS","Avenir Next",Verdana,sans-serif;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,6vw,44px);margin:34px 0 10px}
+h2{font-size:clamp(22px,4vw,30px);margin-bottom:8px}
+h3{font-size:16px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{color:var(--mute);font-size:18px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+nav a{padding:8px 14px;border:1.5px solid var(--ink);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600}
+nav a:hover,nav a:focus-visible{background:var(--ink);color:var(--bg);outline:none}
+section{margin-top:46px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button,.file{font:inherit;cursor:pointer}
+.tab{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.tab[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn{padding:10px 18px;border-radius:8px;border:0;background:var(--red);color:#fff;font-weight:700}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible+label,.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 16px}
+.opts label{display:flex;gap:8px;align-items:center}
+.track{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 16px}
+.node{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:10px 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;font-size:13px;transition:.25s}
+.node b{font-size:24px;line-height:1.2}
+.node.on{border-color:var(--red);background:var(--warn);transform:translateY(-3px)}
+.arrow{color:var(--mute);font-size:18px}
+.note{background:var(--soft);border-left:5px solid var(--blue);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cell{border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}
+.cell.bad{background:var(--warn);border-color:var(--red)}
+.cell p{margin:0;font-size:15px}
+.key{font-weight:700;margin-bottom:4px;display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:38%;color:var(--mute);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:18px;margin-top:16px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+#prev{width:100%;max-height:300px;object-fit:contain;border-radius:10px;background:var(--bg);border:1.5px dashed var(--line);min-height:140px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700}
+.pill.r{background:var(--warn);color:var(--red)}
+.pill.g{background:var(--ok)}
+ul{margin:6px 0 12px;padding-left:20px}
+.hidden{display:none}
+footer{margin-top:50px;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="air"></div>
+<div class="wrap">
+<header>
+<h1>Privacy Lab: who sees what?</h1>
+<p class="lead">Two small experiments you can play with. The first shows how a message travels and who can read it. The second shows what a plain photo tells strangers about you.</p>
+<nav><a href="#route">Demo 1: message route</a><a href="#photo">Demo 2: photo secrets</a></nav>
+</header>
+
+<section id="route">
+<h2>Demo 1: where does your message travel?</h2>
+<p>Think of opening a website as sending a parcel. Pick a way to send it, press the button, and watch who touches it. All addresses here are made up.</p>
+<div class="panel">
+<div class="tabs" role="group" aria-label="Choose a path" id="tabs"></div>
+<div class="opts">
+<label><input type="checkbox" id="login"> I’m logged in with my real account (Ali Khan)</label>
+<button class="btn" id="send">Send the parcel</button>
+</div>
+<div class="track" id="track" aria-live="polite"></div>
+<div class="note" id="analogy"></div>
+<div class="grid" id="cards"></div>
+</div>
+<p style="margin-top:14px"><b>What to notice:</b> every option only changes <i>who</i> can see your address. Hiding your IP is not the same as being invisible. Turn on the login box and look at the last card.</p>
+</section>
+
+<section id="photo">
+<h2>Demo 2: what does your photo say about you?</h2>
+<p>A photo carries hidden notes called metadata (EXIF). Your phone writes them without asking. Pick a photo taken with your phone camera to read them. The file never leaves your device, it is read right here in your browser.</p>
+<div class="panel">
+<div class="opts">
+<input type="file" id="pic" accept="image/jpeg,image/*" class="hidden">
+<label for="pic" class="btn file">Choose a photo</label>
+<button class="btn alt" id="sample">Use a sample instead</button>
+</div>
+<div class="two">
+<div><img id="prev" alt="Preview of the chosen photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160'%3E%3Crect width='260' height='160' fill='%23dfe6f5'/%3E%3Ctext x='130' y='88' text-anchor='middle' font-family='sans-serif' font-size='15' fill='%2351627f'%3ENo photo yet%3C/text%3E%3C/svg%3E"></div>
+<div>
+<table id="meta"><tr><td>Choose a photo or press the sample button.</td></tr></table>
+<div id="story" class="note hidden"></div>
+<div id="stripBox" class="hidden"><button class="btn" id="strip">Remove the hidden notes</button> <span id="stripOut"></span></div>
+</div>
+</div>
+</div>
+<p style="margin-top:14px"><b>Everyday example:</b> you post a photo of your new bike outside your house. Anyone who downloads the original file may learn your phone model, the exact time, and your street. Many apps remove this when you upload, but not all of them, so check before sharing the original.</p>
+</section>
+
+<footer>Made for the COMP3143 Week 10 presentation. Addresses are examples, nothing is sent over the internet.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exif-js/2.3.0/exif.min.js"></script>
+<script>
+var P={
+direct:{n:"Direct",nodes:[["🧑","You"],["📶","Wi‑Fi / ISP"],["🌐","Website"]],
+ an:"Posting a letter with your home address on the back. The post office and the receiver can both read it.",
+ web:"Your real IP (203.0.113.25): roughly your city and internet provider.",
+ isp:"Which website you visit, and when.",
+ mid:"No middleman. Nobody extra to trust.",
+ extra:"Your IP is fully visible."},
+proxy:{n:"Proxy",nodes:[["🧑","You"],["📶","Wi‑Fi / ISP"],["🛡️","Proxy"],["🌐","Website"]],
+ an:"Asking a friend to order for you. The shop sees your friend, but your friend knows everything you ordered.",
+ web:"The proxy’s IP (198.51.100.7), not yours.",
+ isp:"That you are talking to a proxy. A basic proxy may not hide the site names.",
+ mid:"The proxy sees your real IP and every site you ask for. You must trust it.",
+ extra:"The proxy can log you."},
+vpn:{n:"VPN",nodes:[["🧑","You"],["📶","Wi‑Fi / ISP"],["🔒","VPN server"],["🌐","Website"]],
+ an:"A private lane to a courier company. Your parcel gets the courier’s address label, but the company still knows who sent it.",
+ web:"The VPN server’s IP (198.51.100.42), not yours.",
+ isp:"Only an encrypted link to a VPN. It cannot read which sites you visit.",
+ mid:"The VPN company sees your real IP and your sites. Trust moves from the ISP to them.",
+ extra:"The VPN company can log you."},
+tor:{n:"Tor",nodes:[["🧑","You"],["📶","Wi‑Fi / ISP"],["1️⃣","Entry relay"],["2️⃣","Middle relay"],["3️⃣","Exit relay"],["🌐","Website"]],
+ an:"Three couriers pass a sealed parcel along. Each one knows only who handed it over and who is next.",
+ web:"The exit relay’s IP (192.0.2.88), not yours.",
+ isp:"That you connect to Tor’s entry relay. Not which site.",
+ mid:"Entry knows you but not the site. Exit knows the site but not you. Middle knows neither.",
+ extra:"Slow, and mistakes can still reveal you."}
+};
+var cur="direct",timer=[];
+function $(i){return document.getElementById(i)}
+function render(){
+ var p=P[cur],lg=$("login").checked;
+ $("tabs").innerHTML=Object.keys(P).map(function(k){return '<button class="tab" data-k="'+k+'" aria-pressed="'+(k===cur)+'">'+P[k].n+'</button>'}).join("");
+ $("track").innerHTML=p.nodes.map(function(n,i){return (i?'<span class="arrow" aria-hidden="true">➜</span>':'')+'<div class="node" id="n'+i+'"><b>'+n[0]+'</b>'+n[1]+'</div>'}).join("");
+ $("analogy").innerHTML="<b>Daily-life picture:</b> "+p.an;
+ var give=lg?"Your logged-in name, <b>Ali Khan</b>. The website knows who you are whatever your IP is."
+  :"Cookies and your browser fingerprint can still recognise your device.";
+ $("cards").innerHTML=
+ '<div class="cell"><span class="key">The website sees</span><p>'+p.web+'</p></div>'+
+ '<div class="cell"><span class="key">Your Wi‑Fi / ISP sees</span><p>'+p.isp+'</p></div>'+
+ '<div class="cell"><span class="key">The middleman sees</span><p>'+p.mid+'</p></div>'+
+ '<div class="cell bad"><span class="key">Still gives you away</span><p>'+give+'</p></div>';
+}
+function send(){
+ timer.forEach(clearTimeout);timer=[];
+ var n=P[cur].nodes.length;
+ document.querySelectorAll(".node").forEach(function(e){e.classList.remove("on")});
+ for(var i=0;i<n;i++)(function(i){timer.push(setTimeout(function(){
+  if(i)$("n"+(i-1)).classList.remove("on");$("n"+i).classList.add("on")},i*550))})(i);
+}
+$("tabs").addEventListener("click",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-k");if(k){cur=k;render();send()}});
+$("login").addEventListener("change",render);
+$("send").addEventListener("click",send);
+render();
+
+/* Demo 2 */
+function dms(v,r){if(!v||v.length<3)return null;var d=Number(v[0])+Number(v[1])/60+Number(v[2])/3600;return (r==="S"||r==="W")?-d:d}
+function show(t,src){
+ var rows=[["Phone / camera",[t.Make,t.Model].filter(Boolean).join(" ")],["Date and time taken",t.DateTimeOriginal||t.DateTime],["Software",t.Software]];
+ var la=dms(t.GPSLatitude,t.GPSLatitudeRef),lo=dms(t.GPSLongitude,t.GPSLongitudeRef),gps=la!==null&&lo!==null;
+ if(gps)rows.push(["Exact location",la.toFixed(5)+", "+lo.toFixed(5)+' (<a href="https://www.openstreetmap.org/?mlat='+la+"&mlon="+lo+'#map=17/'+la+"/"+lo+'" target="_blank" rel="noopener">open map</a>)']);
+ var got=rows.filter(function(r){return r[1]});
+ var cnt=Object.keys(t).length;
+ if(!cnt){$("meta").innerHTML='<tr><td><span class="pill g">Nothing found</span> This photo has no hidden notes. Apps like WhatsApp usually remove them, so try an original photo straight from your camera.</td></tr>';$("story").classList.add("hidden");$("stripBox").classList.add("hidden");return}
+ $("meta").innerHTML=got.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>"}).join("")+"<tr><th>Hidden notes found</th><td><span class='pill r'>"+cnt+" items</span></td></tr>";
+ var s=[];
+ if(t.Model)s.push("what phone you own");
+ if(t.DateTimeOriginal)s.push("when you were there");
+ if(gps)s.push("<b>exactly where you were</b>, possibly your home or school");
+ $("story").innerHTML="A stranger holding this file could learn: "+(s.join(", ")||"details about how it was made")+". Put several photos together and they can guess your daily routine.";
+ $("story").classList.remove("hidden");$("stripBox").classList.remove("hidden");$("stripOut").textContent="";
+}
+function readFile(f){
+ $("prev").src=URL.createObjectURL(f);
+ try{EXIF.getData(f,function(){show(EXIF.getAllTags(this)||{})})}catch(e){show({})}
+}
+$("pic").addEventListener("change",function(e){if(e.target.files[0])readFile(e.target.files[0])});
+var lastFile=null;
+$("pic").addEventListener("change",function(e){lastFile=e.target.files[0]||null});
+$("sample").addEventListener("click",function(){
+ lastFile=null;
+ $("prev").src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160'%3E%3Crect width='260' height='160' fill='%23bfe3c8'/%3E%3Ctext x='130' y='88' text-anchor='middle' font-family='sans-serif' font-size='15' fill='%23113'%3ESample bike photo%3C/text%3E%3C/svg%3E";
+ show({Make:"Samsung",Model:"Galaxy A54",DateTimeOriginal:"2026:11:28 17:42:10",Software:"Camera app 14.2",GPSLatitude:[30,11,50],GPSLatitudeRef:"N",GPSLongitude:[71,28,30],GPSLongitudeRef:"E"});
+ $("story").innerHTML+=" <i>(This sample uses made-up data.)</i>";
+});
+$("strip").addEventListener("click",function(){
+ if(!lastFile){$("meta").innerHTML='<tr><td><span class="pill g">Clean</span> Hidden notes removed: 0 items left. The picture looks the same.</td></tr>';$("story").classList.add("hidden");$("stripOut").textContent="";return}
+ var im=new Image();im.onload=function(){
+  var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+  c.toBlob(function(b){try{EXIF.getData(new File([b],"clean.jpg"),function(){
+   var n=Object.keys(EXIF.getAllTags(this)||{}).length;
+   $("meta").innerHTML='<tr><td><span class="pill g">Clean</span> Hidden notes left: '+n+'. Re-saving the picture as a fresh image dropped them. The picture looks the same.</td></tr>';
+   $("story").classList.add("hidden")})}catch(e){}},"image/jpeg",.92)};
+ im.src=$("prev").src;
+});
+</script>
+</body>
+</html>
